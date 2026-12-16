@@ -46,6 +46,8 @@ translate_phones = set("""oriole raven bluejay panther cheetah lynx felix shiba 
 tokay caiman komodo comet tegu frankel blazer mustang rango stallion cubs grizzly kodiak yogi""".split())
 marker = "permissions/rr-pixel-smart-5g.xml"
 assert ET.parse(marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_SMART_5G"
+saturation_marker = "permissions/rr-pixel-saturation.xml"
+assert ET.parse(saturation_marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_SATURATION"
 share_marker = "permissions/rr-pixel-battery-share.xml"
 share_devices = set(devices) - set("frankel blazer mustang rango stallion cubs grizzly kodiak yogi".split())
 assert share_devices <= set(devices)
@@ -101,12 +103,14 @@ all:
                 assert ("rr-pixel-adaptive.xml" in result) == (flag == "true"), phone
         print("Verified all three Muzel product prefixes with adaptive features on and off.")
 
-    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True, share=None, network=True, hbm=True):
+    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True, share=None, network=True, hbm=True, saturation=True):
         command = ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE="+device,
                    "PRODUCT_MANUFACTURER="+manufacturer, "TARGET_PRODUCT="+(product or "rr_"+device)]
         command.append("TARGET_ENABLE_RR_PIXEL_ADAPTIVE=" + ("true" if adaptive else "false"))
         command.append("TARGET_ENABLE_RR_PIXEL_NETWORK=" + ("true" if network else "false"))
         command.append("TARGET_ENABLE_RR_PIXEL_AUTO_HBM=" + ("true" if hbm else "false"))
+        if not saturation:
+            command.append("TARGET_ENABLE_RR_PIXEL_SATURATION=false")
         if not indicators:
             command.append("TARGET_ENABLE_RR_PIXEL_INDICATORS=false")
         if translate is not None:
@@ -122,6 +126,7 @@ all:
         actual = subprocess.check_output(command, input=harness, text=True).split()
         wanted = []
         if allowed:
+            wanted.append("permissions/rr-pixel-thermals.xml=product/etc/permissions/rr-pixel-thermals.xml")
             if device in translate_phones and (translate == "true" or
                     (translate is None and device in translate_defaults)):
                 wanted.append("RRPixelLiveTranslateOverlay")
@@ -131,6 +136,8 @@ all:
                 archive = f"haptics/local/{device}/google-haptics.zip"
                 if Path(archive).is_file():
                     wanted.extend(["RRPixelHaptics", archive + "=system_ext/etc/rr-google-haptics.zip"])
+            if saturation:
+                wanted.append(saturation_marker + "=product/etc/" + saturation_marker)
             if hbm:
                 wanted.append("permissions/rr-pixel-auto-hbm.xml=product/etc/permissions/rr-pixel-auto-hbm.xml")
             if network and device != "tangorpro":
@@ -151,6 +158,7 @@ all:
         assert sorted(actual) == sorted(wanted), (device, manufacturer, product, actual)
     for device in devices:
         check(device)
+        check(device, saturation=False)
         check(device, hbm=False)
         check(device, network=False)
         check(device, indicators=False)
@@ -169,7 +177,7 @@ all:
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 504 product cases including Battery Share, Live Translate and indicators.")
+print("Verified 66 files, 21 mappings, 38 Pixel targets and 542 product cases including saturation, Battery Share, Live Translate and indicators.")
 
 # Keep the device-tree flag reference synchronized across feature guides.
 reference = "## Pixel Essentials build flags"

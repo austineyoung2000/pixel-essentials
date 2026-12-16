@@ -2,6 +2,7 @@
 LOCAL_PATH := $(call my-dir)
 
 include $(LOCAL_PATH)/pixel-gate.mk
+rr_pe_saturation :=
 rr_pe_auto_hbm :=
 rr_pe_thermals :=
 rr_pe_network :=
@@ -68,6 +69,18 @@ ifneq ($(filter shiba husky akita mustang blazer frankel,$(TARGET_DEVICE))$(filt
 rr_pe_translate := RRPixelLiveTranslateOverlay
 endif
 endif
+endif
+
+ifneq ($(TARGET_ENABLE_RR_PIXEL_SATURATION),false)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelSaturationFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-saturation.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-saturation.xml
+include $(BUILD_PREBUILT)
+rr_pe_saturation := RRPixelSaturationFeature
 endif
 
 ifneq ($(TARGET_ENABLE_RR_PIXEL_AUTO_HBM),false)
@@ -220,3 +233,9 @@ rr_pe_install :=
 rr_pe_eligible :=
 rr_pe_audio :=
 rr_pe_haptics :=
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsSaturation
+LOCAL_REQUIRED_MODULES := $(rr_pe_saturation)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_saturation :=

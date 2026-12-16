@@ -6,11 +6,11 @@
 
 Start in the RR 17 source root. Check for uncommitted changes and duplicate project entries first. If you already have a local manifest for these projects, update its revisions in place and skip the download. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use the [Muzel device tree](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0).
 
-The [local manifest](integration/pixel-essentials.xml) selects development revisions. For a **stable build**, change all four `refs/heads/test-branch` revisions in your local copy to `refs/heads/rr-17.0` before syncing. The development version of `vendor/rr` supplies the Soong Pixel source selector.
+The [local manifest](integration/pixel-essentials.xml) selects development revisions. For a **stable build**, change all four `refs/heads/rr-17.0-test` revisions in your local copy to `refs/heads/rr-17.0` before syncing. The development version of `vendor/rr` supplies the Soong Pixel source selector.
 
 ```sh
 mkdir -p .repo/local_manifests
-curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/test-branch/integration/pixel-essentials.xml \
+curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0-test/integration/pixel-essentials.xml \
   -o .repo/local_manifests/pixel-essentials.xml
 ```
 

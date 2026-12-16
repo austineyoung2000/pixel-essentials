@@ -41,11 +41,24 @@ Use matching revisions of Pixel Essentials, [Settings](https://github.com/austin
 | Build | Pixel Essentials, Settings and frameworks/base | [vendor/rr](https://github.com/austineyoung2000/vendor_rr) |
 | --- | --- | --- |
 | Stable | `rr-17.0` | `rr-17.0` |
-| Development | `test-branch` | `test-branch` |
+| Development | `rr-17.0-test` | `rr-17.0-test` |
 
 The [included manifest](integration/pixel-essentials.xml) tracks **development**. See the [maintainer guide](MAINTAINERS.md#source-setup) for stable and development setup.
 
 The [build rules](pixel-gate.mk) require a Google product named `rr_<codename>` with a matching device on the Pixel allowlist. Settings and the framework also check the manufacturer and exact device codename at runtime. Flags cannot enable these integrations on other OEMs.
+
+## Display saturation
+
+Settings → Display → Saturation adjusts color intensity from 0% to 200% per user.
+100% removes only this adjustment. Colors and LiveDisplay retain their own settings.
+This port uses the PixelParts range and preview interaction inside RR Settings.
+It requires matching Settings and frameworks/base changes and replaces the standalone
+test app. Do not include a second PixelParts saturation controller.
+
+To test, select a Colors preset, adjust saturation, then change the preset and
+LiveDisplay temperature. Check that the percentage survives each change and reboot.
+Reset to 100% and verify the preset and temperature are unchanged. On an excluded
+product, verify the feature marker and Settings entry are both absent.
 
 ## Pixel Essentials build flags
 
@@ -58,6 +71,7 @@ Set product flags before inheriting the RR common product. Set board flags in `B
 | `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | On. Sound, Touch and Vibration each require their own dependencies. |
 | `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for `shiba`, `husky`, `akita`, `mustang`, `blazer` and `frankel`. Other [eligible Pixel 6 and newer phones](Android.mk) require `true`. |
 | `TARGET_ENABLE_RR_PIXEL_THERMALS` | Product | Included on eligible Pixels. Set to `false` to omit. |
+| `TARGET_ENABLE_RR_PIXEL_SATURATION` | Product | Enabled on eligible Pixels. Set to `false` to omit the Saturation control and transform. |
 | `TARGET_ENABLE_RR_PIXEL_AUTO_HBM` | Product | Included on eligible Pixels. Custom sunlight policy starts off and requires RR-managed HBM. |
 | `TARGET_ENABLE_RR_PIXEL_NETWORK` | Product | On for Pixel phones. Temporary carrier policy tests require a debuggable build. |
 | `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for eligible Pixel phones. |
