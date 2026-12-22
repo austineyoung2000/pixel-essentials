@@ -26,7 +26,7 @@ Review the [build flags](README.md#pixel-essentials-build-flags) before building
 
 ## Device eligibility
 
-Apply [pixel-gate.mk](pixel-gate.mk) after product resolution. Put new modules inside the guarded section of [Android.mk](Android.mk). Keep feature-specific requirements aligned with [RrPixelDevice](https://github.com/austineyoung2000/frameworks_base/blob/rr-17.0/core/java/com/android/internal/util/RrPixelDevice.java) in the framework.
+Apply [pixel-gate.mk](pixel-gate.mk) after product resolution. Put hardware/service-specific modules inside the genuine Pixel guarded section of [Android.mk](Android.mk). Only audited portable features may enter the distinct NX809J experimental path; see [NX809J testing](tests/NX809J.md). Keep feature-specific requirements aligned with [RrPixelDevice](https://github.com/austineyoung2000/frameworks_base/blob/rr-17.0/core/java/com/android/internal/util/RrPixelDevice.java) in the framework.
 
 Test an eligible phone, a mismatched RR product, an unknown codename and a non-Google manufacturer with the flag enabled. Check that builds without Pixel Essentials retain their existing RR controls. For Adaptive Sound, an existing Google tile must remain visible under the normal dashboard rules.
 

@@ -23,3 +23,19 @@ endif
 endif
 endif
 rr_pe_devices :=
+
+# Separate experimental portable-feature path. Never change rr_pe_eligible:
+# canoe alone is a board platform, not a device identity. Force the derived
+# value so a command-line assignment cannot bypass the exact product checks.
+override rr_pe_nx809j_experimental := false
+ifeq ($(TARGET_ENABLE_RR_PIXEL_NX809J_EXPERIMENTAL),true)
+ifeq ($(TARGET_PRODUCT),lineage_NX809J)
+ifeq ($(TARGET_DEVICE),NX809J)
+ifeq ($(PRODUCT_MANUFACTURER),nubia)
+ifeq ($(TARGET_BOARD_PLATFORM),canoe)
+override rr_pe_nx809j_experimental := true
+endif
+endif
+endif
+endif
+endif

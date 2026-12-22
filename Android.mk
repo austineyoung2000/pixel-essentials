@@ -13,9 +13,10 @@ rr_pe_smart_5g :=
 rr_pe_adaptive :=
 rr_pe_translate :=
 rr_pe_battery_share :=
+rr_pe_experimental_marker :=
 
-# All hardware-specific packages belong inside this gate.
-ifeq ($(rr_pe_eligible),true)
+# Only portable media assets may be shared with the experimental device.
+ifneq ($(filter true,$(rr_pe_eligible) $(rr_pe_nx809j_experimental)),)
 
 # Arguments: source path, product media directory, module group
 define rr_pe_install
@@ -32,6 +33,71 @@ endef
 
 include $(LOCAL_PATH)/assets.mk
 rr_pe_haptics += RRPixelEssentialsVibrationOverlay
+
+ifneq ($(TARGET_ENABLE_RR_PIXEL_SATURATION),false)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelSaturationFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-saturation.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-saturation.xml
+include $(BUILD_PREBUILT)
+rr_pe_saturation := RRPixelSaturationFeature
+endif
+
+ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
+ifneq ($(TARGET_DEVICE),tangorpro)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelNetworkFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-network.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-network.xml
+include $(BUILD_PREBUILT)
+rr_pe_network := RRPixelNetworkFeature
+endif
+endif
+
+ifneq ($(TARGET_ENABLE_RR_PIXEL_INDICATORS),false)
+ifneq ($(TARGET_DEVICE),tangorpro)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelIndicatorsFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-indicators.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-indicators.xml
+include $(BUILD_PREBUILT)
+rr_pe_indicators := RRPixelIndicatorsFeature
+endif
+endif
+
+endif
+
+# Explicit experimental marker. Software features retain their own markers.
+ifeq ($(rr_pe_nx809j_experimental),true)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelExperimentalNx809jFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-experimental-nx809j.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-experimental-nx809j.xml
+include $(BUILD_PREBUILT)
+rr_pe_experimental_marker := RRPixelExperimentalNx809jFeature
+# Live Translate may only be opted in when the verified ASI module is shipped.
+# The NX809J minimal GMS product does not contain it. Do not install a dead provider.
+ifeq ($(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE),true)
+ifneq ($(filter DevicePersonalizationAiAiPrebuiltPixel2025,$(PRODUCT_PACKAGES) $(call get-product-var,$(INTERNAL_PRODUCT),PRODUCT_PACKAGES)),)
+rr_pe_translate := RRPixelLiveTranslateOverlay
+endif
+endif
+endif
+
+# Genuine Pixel hardware and Google-service integrations only.
+ifeq ($(rr_pe_eligible),true)
 
 # All RR Pixels may test the clients. Touch verifies the live Google interface.
 ifneq ($(TARGET_ENABLE_RR_PIXEL_ADAPTIVE),false)
@@ -71,18 +137,6 @@ endif
 endif
 endif
 
-ifneq ($(TARGET_ENABLE_RR_PIXEL_SATURATION),false)
-include $(CLEAR_VARS)
-LOCAL_MODULE := RRPixelSaturationFeature
-LOCAL_MODULE_CLASS := ETC
-LOCAL_PRODUCT_MODULE := true
-LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
-LOCAL_MODULE_STEM := rr-pixel-saturation.xml
-LOCAL_SRC_FILES := permissions/rr-pixel-saturation.xml
-include $(BUILD_PREBUILT)
-rr_pe_saturation := RRPixelSaturationFeature
-endif
-
 ifneq ($(TARGET_ENABLE_RR_PIXEL_AUTO_HBM),false)
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelAutoHbmFeature
@@ -105,34 +159,6 @@ LOCAL_MODULE_STEM := rr-pixel-thermals.xml
 LOCAL_SRC_FILES := permissions/rr-pixel-thermals.xml
 include $(BUILD_PREBUILT)
 rr_pe_thermals := RRPixelThermalsFeature
-endif
-
-ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
-ifneq ($(TARGET_DEVICE),tangorpro)
-include $(CLEAR_VARS)
-LOCAL_MODULE := RRPixelNetworkFeature
-LOCAL_MODULE_CLASS := ETC
-LOCAL_PRODUCT_MODULE := true
-LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
-LOCAL_MODULE_STEM := rr-pixel-network.xml
-LOCAL_SRC_FILES := permissions/rr-pixel-network.xml
-include $(BUILD_PREBUILT)
-rr_pe_network := RRPixelNetworkFeature
-endif
-endif
-
-ifneq ($(TARGET_ENABLE_RR_PIXEL_INDICATORS),false)
-ifneq ($(TARGET_DEVICE),tangorpro)
-include $(CLEAR_VARS)
-LOCAL_MODULE := RRPixelIndicatorsFeature
-LOCAL_MODULE_CLASS := ETC
-LOCAL_PRODUCT_MODULE := true
-LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
-LOCAL_MODULE_STEM := rr-pixel-indicators.xml
-LOCAL_SRC_FILES := permissions/rr-pixel-indicators.xml
-include $(BUILD_PREBUILT)
-rr_pe_indicators := RRPixelIndicatorsFeature
-endif
 endif
 
 # Exclude Pixel 10 and 11 families. Elsewhere, SystemUI requires a working PowerShare HAL.
@@ -170,6 +196,13 @@ endif
 endif
 
 endif
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsExperimentalNx809j
+LOCAL_REQUIRED_MODULES := $(rr_pe_experimental_marker)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_experimental_marker :=
+override rr_pe_nx809j_experimental :=
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelEssentialsAutoHbm

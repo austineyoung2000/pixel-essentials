@@ -45,7 +45,15 @@ Use matching revisions of Pixel Essentials, [Settings](https://github.com/austin
 
 The [included manifest](integration/pixel-essentials.xml) tracks **development**. See the [maintainer guide](MAINTAINERS.md#source-setup) for stable and development setup.
 
-The [build rules](pixel-gate.mk) require a Google product named `rr_<codename>` with a matching device on the Pixel allowlist. Settings and the framework also check the manufacturer and exact device codename at runtime. Flags cannot enable these integrations on other OEMs.
+The [build rules](pixel-gate.mk) require a Google product named `rr_<codename>` with a matching device on the Pixel allowlist. Settings and the framework also check the manufacturer and exact device codename at runtime. The genuine Pixel gate is unchanged; hardware-specific integrations cannot be enabled on other OEMs.
+
+### Experimental RedMagic 11 Pro (NX809J)
+
+Only the development branches support this opt-in exception. The final product must be `lineage_NX809J`, device `NX809J`, manufacturer `nubia`, board `canoe`, and `TARGET_ENABLE_RR_PIXEL_NX809J_EXPERIMENTAL=true`. The NX809J RR product opts in; set the flag to `false` to return to the stock RR selection. `canoe` alone is never sufficient. No Pixel identity or fingerprint spoofing is used.
+
+The experimental feature marker enables the portable saturation control, network status-bar indicators, and read-only per-SIM diagnostics. Bundled sound and generic Android vibration patterns are included (actual patterns depend on vibrator support); optional software color presets require the existing accelerated color-transform/Natural-mode checks. Live Translate is eligible for explicit opt-in only if the verified ASI provider module `DevicePersonalizationAiAiPrebuiltPixel2025` is also shipped. The current minimal GMS tree does not ship it, or the requisite caption provider, so translation remains unavailable out of the box.
+
+Adaptive Sound/Touch/Vibration, Auto HBM, Pixel thermals, Battery Share, Smart 5G, Clear Calling and all carrier-policy overrides stay genuine-Pixel-only. Existing RedMagic HALs, native RR PowerShare and charging/cooling controls remain in charge. See [NX809J testing](tests/NX809J.md).
 
 ## Display saturation
 
