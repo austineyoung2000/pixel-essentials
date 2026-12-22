@@ -39,6 +39,3 @@ PRODUCT_PACKAGES += RRPixelEssentialsBatteryShare
 ifneq ($(TARGET_ENABLE_RR_PIXEL_SATURATION),false)
 PRODUCT_PACKAGES += RRPixelEssentialsSaturation
 endif
-
-# Always define the phony group; it is empty except on the exact opt-in NX809J.
-PRODUCT_PACKAGES += RRPixelEssentialsExperimentalNx809j
