@@ -6,11 +6,11 @@
 
 Start in the RR 17 source root. Check for uncommitted changes and duplicate project entries first. If you already have a local manifest for these projects, update its revisions in place and skip the download. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use the [Muzel device tree](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0).
 
-The [local manifest](integration/pixel-essentials.xml) selects development revisions. For a **stable build**, change all four `refs/heads/rr-17.0-test` revisions in your local copy to `refs/heads/rr-17.0` before syncing. The development version of `vendor/rr` supplies the Soong Pixel source selector.
+The [local manifest](integration/pixel-essentials.xml) selects `refs/heads/rr17-pixel` for all four projects. Keep those revisions matched; the `rr-17.0` companion branches track RR upstream and do not supply the corresponding Pixel integration. The `rr17-pixel` version of `vendor/rr` supplies the Soong Pixel source selector.
 
 ```sh
 mkdir -p .repo/local_manifests
-curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0-test/integration/pixel-essentials.xml \
+curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr17-pixel/integration/pixel-essentials.xml \
   -o .repo/local_manifests/pixel-essentials.xml
 ```
 
@@ -26,13 +26,13 @@ Review the [build flags](README.md#pixel-essentials-build-flags) before building
 
 ## Device eligibility
 
-Apply [pixel-gate.mk](pixel-gate.mk) after product resolution. Put new modules inside the guarded section of [Android.mk](Android.mk). Keep feature-specific requirements aligned with [RrPixelDevice](https://github.com/austineyoung2000/frameworks_base/blob/rr-17.0/core/java/com/android/internal/util/RrPixelDevice.java) in the framework.
+Apply [pixel-gate.mk](pixel-gate.mk) after product resolution. Put new modules inside the guarded section of [Android.mk](Android.mk). Keep feature-specific requirements aligned with [RrPixelDevice](https://github.com/austineyoung2000/frameworks_base/blob/rr17-pixel/core/java/com/android/internal/util/RrPixelDevice.java) in the framework.
 
 Test an eligible phone, a mismatched RR product, an unknown codename and a non-Google manufacturer with the flag enabled. Check that builds without Pixel Essentials retain their existing RR controls. For Adaptive Sound, an existing Google tile must remain visible under the normal dashboard rules.
 
 ## Battery Share
 
-Open **Settings → Battery → Battery Share** as the system user. The controls require a readable PowerShare service. Pixel 10 and 11 families are excluded. Other devices retain their existing PowerShare tile behavior when the extension is unavailable.
+Open **Settings → Battery → Battery Share** as the system user. The controls require a readable PowerShare service. Pixel Tablet and the Pixel 10 and 11 families are excluded at build time and runtime. Other devices retain their existing PowerShare tile behavior when the extension is unavailable.
 
 The cutoff defaults to 20% and can be set from 10% to 50%. Sharing stops at the higher of the configured cutoff and the hardware minimum, or when Battery Saver turns on. Charging above the cutoff does not restart sharing.
 
@@ -43,7 +43,7 @@ adb shell pm has-feature org.resurrectedremix.feature.PIXEL_BATTERY_SHARE
 adb shell service check vendor.lineage.powershare.IPowerShare/default
 ```
 
-Expect `true` and a service reported as found. Verify that a Qi accessory charges, and toggle from both Battery and the PowerShare tile. With battery between 10% and 50%, raise the cutoff to the current charge and verify sharing stops. Lower it, enable sharing again, remove the tile, close Settings and turn on Battery Saver. Check that charging stops and stays off after leaving Battery Saver. Confirm that the cutoff survives reboot and that the controls are absent on Pixel 8a.
+Expect `true` and a service reported as found. Verify that a Qi accessory charges, and toggle from both Battery and the PowerShare tile. With battery between 10% and 50%, raise the cutoff to the current charge and verify sharing stops. Lower it, enable sharing again, remove the tile, close Settings and turn on Battery Saver. Check that charging stops and stays off after leaving Battery Saver. Confirm that the cutoff survives reboot and that the controls are absent on Pixel 8a when its PowerShare service is unavailable. On Pixel Tablet, verify that the feature marker and controls are both absent, even if `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE := true`.
 
 ## Smart 5G
 
@@ -59,14 +59,14 @@ After flashing, check `adb shell pm has-feature org.resurrectedremix.feature.PIX
 
 On eligible Pixel 7 and newer phones, Google’s Device Connectivity Service may publish **Clear Calling** under **Settings → Sound & vibration**. Google supplies the service and audio processing. The integration leaves RR’s suppression in place on Pixel 6 and older devices, tablets and unlisted targets.
 
-The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0/config/permissions/Android.mk) installs exactly one policy at `/product/etc/sysconfig/rr-clear-calling.xml`. The shared Pixel check runs first, followed by the [phone allowlist and feature flag](clear-calling.mk).
+The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr17-pixel/config/permissions/Android.mk) installs exactly one policy at `/product/etc/sysconfig/rr-clear-calling.xml`. The shared Pixel check runs first, followed by the [phone allowlist and feature flag](clear-calling.mk).
 
 | Build result | Policy installed | What Settings does |
 | --- | --- | --- |
-| Both checks pass and the flag is enabled (default) | [Enabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0/config/permissions/clear-calling-enabled.xml) declares `org.resurrectedremix.feature.PIXEL_CLEAR_CALLING` | Allows Google’s Clear Calling entry when the service publishes it |
-| Either check fails, the flag is off, or Pixel Essentials is absent | [Disabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0/config/permissions/clear-calling-disabled.xml) disables `CcaSettingsActivity` | Keeps RR’s suppression in place |
+| Both checks pass and the flag is enabled (default) | [Enabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr17-pixel/config/permissions/clear-calling-enabled.xml) declares `org.resurrectedremix.feature.PIXEL_CLEAR_CALLING` | Allows Google’s Clear Calling entry when the service publishes it |
+| Either check fails, the flag is off, or Pixel Essentials is absent | [Disabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr17-pixel/config/permissions/clear-calling-disabled.xml) disables `CcaSettingsActivity` | Keeps RR’s suppression in place |
 
-[RR Settings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/dashboard/DashboardFragment.java) checks the device, package, activity and feature declaration before allowing the exception. The Google service (`com.google.android.apps.pixel.dcservice`) may still be installed on other devices for features such as Pixel Buds. Its presence alone does not enable Clear Calling.
+[RR Settings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr17-pixel/src/com/android/settings/dashboard/DashboardFragment.java) checks the device, package, activity and feature declaration before allowing the exception. The Google service (`com.google.android.apps.pixel.dcservice`) may still be installed on other devices for features such as Pixel Buds. Its presence alone does not enable Clear Calling.
 
 After flashing, check the policy and Google package from your computer.
 

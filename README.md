@@ -20,7 +20,7 @@ Pixel Essentials integrates Google Pixel features into **Resurrected Remix 17**.
 | [Smart 5G](MAINTAINERS.md#smart-5g) | Limits 5G use to save power without changing the preferred network type. Off by default for each SIM. |
 | [Advanced network settings](NETWORK.md) | Live cellular and IMS status by SIM, with temporary carrier policy controls on debug builds. |
 | [Network indicators](indicators/README.md) | Optional VoLTE, VoWiFi and LTE+ status bar icons. All three start off. The switches leave carrier provisioning and calling settings unchanged. |
-| [Battery Share](MAINTAINERS.md#battery-share) | Reverse wireless charging with a configurable cutoff. Requires a working PowerShare service. Pixel 10 and 11 families are excluded. |
+| [Battery Share](MAINTAINERS.md#battery-share) | Reverse wireless charging with a configurable cutoff. Requires a working PowerShare service. Pixel Tablet and the Pixel 10 and 11 families are excluded. |
 
 ## Sounds and vibration patterns
 
@@ -40,10 +40,9 @@ Use matching revisions of Pixel Essentials, [Settings](https://github.com/austin
 
 | Build | Pixel Essentials, Settings and frameworks/base | [vendor/rr](https://github.com/austineyoung2000/vendor_rr) |
 | --- | --- | --- |
-| Stable | `rr-17.0` | `rr-17.0` |
-| Development | `rr-17.0-test` | `rr-17.0-test` |
+| Current Pixel integration | `rr17-pixel` | `rr17-pixel` |
 
-The [included manifest](integration/pixel-essentials.xml) tracks **development**. See the [maintainer guide](MAINTAINERS.md#source-setup) for stable and development setup.
+The [included manifest](integration/pixel-essentials.xml) tracks the `rr17-pixel` integration of all four projects. The `rr-17.0` companion branches track RR upstream and do not provide the matching Pixel Essentials source selection. Do not mix revisions. See the [maintainer guide](MAINTAINERS.md#source-setup) for setup.
 
 The [build rules](pixel-gate.mk) require a Google product named `rr_<codename>` with a matching device on the Pixel allowlist. Settings and the framework also check the manufacturer and exact device codename at runtime. Flags cannot enable these integrations on other OEMs.
 
@@ -75,7 +74,7 @@ Set product flags before inheriting the RR common product. Set board flags in `B
 | `TARGET_ENABLE_RR_PIXEL_AUTO_HBM` | Product | Included on eligible Pixels. Custom sunlight policy starts off and requires RR-managed HBM. |
 | `TARGET_ENABLE_RR_PIXEL_NETWORK` | Product | On for Pixel phones. Temporary carrier policy tests require a debuggable build. |
 | `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for eligible Pixel phones. |
-| `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | On for eligible phones outside the Pixel 10 and 11 families. Requires PowerShare. |
+| `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | On for eligible phones outside the Pixel 10 and 11 families. Pixel Tablet is excluded. Requires PowerShare. |
 | `TARGET_SUPPORTS_PIXEL_SMART_5G` | Board | On for [listed 5G phones](Android.mk). Requires a compatible modem and SIM. |
 | `TARGET_SUPPORTS_PIXEL_CLEAR_CALLING` | Board | On for [listed phones](clear-calling.mk) with Google’s service. |
 

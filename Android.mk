@@ -135,10 +135,11 @@ rr_pe_indicators := RRPixelIndicatorsFeature
 endif
 endif
 
-# Exclude Pixel 10 and 11 families. Elsewhere, SystemUI requires a working PowerShare HAL.
+# Exclude the tablet and Pixel 10/11 families, matching RrPixelDevice.allowsBatteryShare().
+# Eligible phones still require a working PowerShare HAL at runtime.
 TARGET_SUPPORTS_PIXEL_BATTERY_SHARE ?= true
 ifeq ($(TARGET_SUPPORTS_PIXEL_BATTERY_SHARE),true)
-ifeq ($(filter frankel blazer mustang rango stallion cubs grizzly kodiak yogi,$(TARGET_DEVICE)),)
+ifeq ($(filter tangorpro frankel blazer mustang rango stallion cubs grizzly kodiak yogi,$(TARGET_DEVICE)),)
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelBatteryShareFeature
 LOCAL_MODULE_CLASS := ETC

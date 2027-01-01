@@ -33,6 +33,7 @@ assert code.count("^ inverted(key)") == 2
 resources = {e.get("name") for e in ET.parse(res / "values/rr_pixel_network.xml").getroot()}
 refs = code + (res / "xml/rr_pixel_network.xml").read_text() + (res / "xml/mobile_network_settings.xml").read_text()
 assert set(re.findall(r"(?:R.string\.|@string/)(rr_net_\w+)", refs)) == resources
-assert all(e.get("revision") == "refs/heads/test-branch" for e in
-           ET.parse(pe / "integration/pixel-essentials.xml").findall("project"))
+projects = ET.parse(pe / "integration/pixel-essentials.xml").findall("project")
+assert len(projects) == 4
+assert all(e.get("revision") == "refs/heads/rr17-pixel" for e in projects)
 print("Verified Pixel marker, Settings selection, 13 carrier keys, both inverted labels and resources.")

@@ -1,6 +1,6 @@
 # Auto HBM test
 
-Use Pixel Essentials `test-branch` with Settings and frameworks/base on `rr-17.0-test` and RR Pixel sources enabled. Build and flash the complete ROM. The controls now live in RR Settings. The old standalone RRPixelAutoHbm APK is no longer packaged. No LiveDisplay dependency or additional device flag is required on eligible Pixel builds. Set `TARGET_ENABLE_RR_PIXEL_AUTO_HBM := false` before inheriting the product to omit the marker.
+Use the matching `rr17-pixel` branches of Pixel Essentials, Settings, frameworks/base and vendor/rr. Build and flash the complete ROM. The controls now live in RR Settings. The old standalone RRPixelAutoHbm APK is no longer packaged. No LiveDisplay dependency or additional device flag is required on eligible Pixel builds. Set `TARGET_ENABLE_RR_PIXEL_AUTO_HBM := false` before inheriting the product to omit the marker.
 
 The [PixelParts adaptation](../NOTICE.md#auto-hbm) uses RR’s filtered ambient light and existing sunlight controller. It does not write sysfs, force manual brightness, add a light sensor listener or change the panel's brightness curve. RR owns screen and lock state, power saving, HDR, thermal caps and the time budget. Unlike the standalone service, there is no separate keyguard rule. The custom policy can delay or restrict normal sunlight eligibility. It cannot raise the panel maximum or lower its minimum lux requirement.
 
@@ -11,7 +11,7 @@ The [PixelParts adaptation](../NOTICE.md#auto-hbm) uses RR’s filtered ambient 
 3. Keep the phone unlocked, avoid HDR playback and run the following in Termux. Follow the three prompts. The command samples for around 36 seconds and terminates within 60 seconds.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/test-branch/auto-hbm/test-device.sh -o ~/auto-hbm.sh &&
+curl -fsSL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr17-pixel/auto-hbm/test-device.sh -o ~/auto-hbm.sh &&
 su -c 'timeout -s KILL 60 sh -s' < ~/auto-hbm.sh | tee ~/auto-hbm.txt
 ```
 

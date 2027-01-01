@@ -33,7 +33,7 @@ The final cycle was still in progress. The capture does not establish final conv
 ## How RR connects to Google
 
 - [Pixel Essentials build selection](../Android.mk) checks [the shared Pixel gate](../pixel-gate.mk) and `TARGET_ENABLE_RR_PIXEL_ADAPTIVE`. Each [Muzel product](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) already includes the presigned AiAi APK. Sound needs no separately staged vibration archive.
-- [SoundSettings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/notification/SoundSettings.java) leaves Google's injected tile under normal RR dashboard rules. Only the [PixelAdaptive fallback](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/PixelAdaptive.java) requires `org.resurrectedremix.feature.PIXEL_ADAPTIVE`. On refresh and resume, it adds an entry only if the tile is absent and Settings can open the exported system activity.
+- [SoundSettings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr17-pixel/src/com/android/settings/notification/SoundSettings.java) leaves Google's injected tile under normal RR dashboard rules. Only the [PixelAdaptive fallback](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr17-pixel/src/com/android/settings/PixelAdaptive.java) requires `org.resurrectedremix.feature.PIXEL_ADAPTIVE`. On refresh and resume, it adds an entry only if the tile is absent and Settings can open the exported system activity.
 - AiAi owns the switch, playback monitoring, calibration, and equalizer. RR does not force an app component on, write Google's preferences, grant extra permissions, or add a second audio processor.
 
 ## Reference for the next firmware release

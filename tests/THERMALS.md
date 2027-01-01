@@ -1,7 +1,7 @@
 # Pixel thermals
 
-Build Settings and frameworks/base from Austin's `rr-17.0-test` branches,
-with Pixel Essentials on `test-branch`. The existing RR Pixel source selection,
+Build Settings, frameworks/base, vendor/rr and Pixel Essentials from Austin's
+matching `rr17-pixel` branches. The existing RR Pixel source selection,
 product and manufacturer checks apply. Set `TARGET_ENABLE_RR_PIXEL_THERMALS := false`
 to omit the feature. A non-Pixel build uses the original RR controller.
 The Battery dashboard remains universal.

@@ -25,6 +25,18 @@ for line in Path("SHA256SUMS").read_text().splitlines():
 assert len(assets) == 66
 for path in Path(".").rglob("*.xml"):
     ET.parse(path)
+
+# The published local manifest must select the four matching Pixel branches.
+manifest = ET.parse("integration/pixel-essentials.xml").getroot()
+projects = manifest.findall("project")
+assert len(projects) == 4
+assert {p.get("path"): p.get("name") for p in projects} == {
+    "vendor/rr": "vendor_rr",
+    "vendor/pixel-essentials": "pixel-essentials",
+    "packages/apps/Settings": "packages_apps_Settings",
+    "frameworks/base": "frameworks_base",
+}
+assert all(p.get("revision") == "refs/heads/rr17-pixel" for p in projects)
 mapped = ET.parse("overlay/res/values/config.xml").findall(".//item")
 assert len(mapped) == len({item.text.split(",")[1] for item in mapped}) == 21
 assert {i.text.split(",")[0] for i in mapped} == {
@@ -49,8 +61,9 @@ assert ET.parse(marker).find("feature").get("name") == "org.resurrectedremix.fea
 saturation_marker = "permissions/rr-pixel-saturation.xml"
 assert ET.parse(saturation_marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_SATURATION"
 share_marker = "permissions/rr-pixel-battery-share.xml"
-share_devices = set(devices) - set("frankel blazer mustang rango stallion cubs grizzly kodiak yogi".split())
+share_devices = set(devices) - set("tangorpro frankel blazer mustang rango stallion cubs grizzly kodiak yogi".split())
 assert share_devices <= set(devices)
+assert "tangorpro" not in share_devices
 assert ET.parse(share_marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_BATTERY_SHARE"
 with tempfile.TemporaryDirectory() as td:
     temp = Path(td)
